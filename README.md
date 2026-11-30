@@ -1,12 +1,31 @@
-# ♟️ chesSLM
-Chess **S**mall **L**anguage **M**odel
+<div align="center">
+<table>
+  <tr>
+    <td align="center" valign="middle">
+      <h3>
+          <img src="logo.svg" height="20" align="absmiddle"> chesSLM
+      </h3>
+      <sub><code>Chess <b>S</b>mall <b>L</b>anguage <b>M</b>odel</code></sub>
+      <br><br>
+    </td>
+  </tr>
+</table>
 
-> Level: Stockfish ~1650 ELO at temperature 0.0
+<br>
 
-A decoder-only causal language model built from scratch in PyTorch to play chess. Games are tokenized as sequences of Standard Algebraic Notation (SAN) moves, one token per move, and the network predicts the next move. At inference a legal-move mask from `python-chess` guarantees rule-compliant play.
+<b>A 100M-parameter language model that plays chess, trained from scratch on 14 million games.</b>
 
-- Model: [antoniopelusi/chesslm](https://huggingface.co/antoniopelusi/chesslm)
-- Dataset: [antoniopelusi/chesslm-dataset](https://huggingface.co/datasets/antoniopelusi/chesslm-dataset)
+<a href="https://huggingface.co/antoniopelusi/chesslm"><b>Model</b></a> · <a href="https://huggingface.co/datasets/antoniopelusi/chesslm-dataset"><b>Dataset</b></a>
+
+Level: Stockfish ~1650 ELO at temperature 0.0.<br>
+
+chesSLM is a decoder-only causal language model built from scratch in PyTorch.<br>
+Games are tokenized as SAN moves, one token per move, and the network predicts the next move.<br>
+At inference a legal-move mask from <code>python-chess</code> guarantees rule-compliant play.<br>
+
+<br>
+
+</div>
 
 The dataset, the vocabulary and the model are three separate artifacts. The dataset holds only the cleaned, deduplicated games (SAN move lists with both ratings), so anyone can use it. Training tokenizes the games, builds the vocabulary and saves it as `chesslm_vocab.json`, and writes the model to `chesslm_model.safetensors`.
 
@@ -153,3 +172,9 @@ Checked when the program starts (the last one when training loads the data): `d_
 - `chesslm/util.py`: logging, CUDA environment and GPU selection.
 - `Makefile`: `setup`, `reset_venv`, `cutechess`, `format`.
 - `requirements.txt`: pinned dependencies.
+
+---
+
+<p align="center">
+  &copy; Antonio Pelusi
+</p>
