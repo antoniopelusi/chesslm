@@ -92,6 +92,33 @@ A GPT-style decoder, with the choices that are standard for this size:
 | Context length | 704 |
 | Vocabulary | one token per move, plus `<pad>` and `<bos>`, padded to a multiple of 64 (5,504) |
 
+```mermaid
+flowchart TB
+    IN["Token ids<br/>#lt;bos#gt; m1 m2 ... mn"] --> EMB["tok_emb<br/>Embedding 5504 x 896"]
+    EMB --> B1
+
+    subgraph STACK["10 x Block (no biases, no dropout)"]
+        direction TB
+        B1(("x")) --> LN1["LayerNorm"]
+        LN1 --> QKV["qkv: Linear 896 to 3 x 896<br/>split into Q, K, V<br/>14 heads x 64"]
+        QKV --> ROPE["RoPE on Q and K<br/>base 10000, tables up to 704"]
+        ROPE --> SDPA["causal scaled dot-product attention"]
+        SDPA --> PROJ["proj: Linear 896 to 896"]
+        PROJ --> ADD1(("+"))
+        B1 --> ADD1
+        ADD1 --> LN2["LayerNorm"]
+        LN2 --> FFIN["ff_in: Linear 896 to 3584"]
+        FFIN --> GELU["GELU"]
+        GELU --> FFOUT["ff_out: Linear 3584 to 896"]
+        FFOUT --> ADD2(("+"))
+        ADD1 --> ADD2
+    end
+
+    ADD2 --> LNF["ln_f: LayerNorm"]
+    LNF --> HEAD["Linear with tok_emb.weight<br/>(tied embeddings)"]
+    HEAD --> OUT["Logits over 5504 tokens<br/>next move at every position"]
+```
+
 Each block is `x + Attention(LN(x))` followed by `x + FFN(LN(x))`, where the feed-forward is two linear layers with a GELU in between; after the last block come a final LayerNorm and a projection onto the embedding matrix, which gives the logits over the vocabulary. For play, each layer also has a step mode that processes only the new tokens, reusing the cached keys and values of the previous ones. Attention uses a fused query/key/value projection, rotates queries and keys with RoPE (tables precomputed up to the context length) and applies causal scaled dot-product attention. There are no biases in the linear layers and no dropout. Initialization is GPT-2 style: standard deviation 0.02, with the residual projections scaled by `1/sqrt(2 * layers)`. The parameter count is `N = V*d + L*(12*d^2 + 4*d) + 2*d` with `V` the padded vocabulary size. The context length (704) is above the longest game (692 plies), so no game is ever cut.
 
 
